@@ -1,0 +1,70 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd">
+    <modelVersion>4.0.0</modelVersion>
+
+    <parent>
+        <groupId>org.springframework.boot</groupId>
+        <artifactId>spring-boot-starter-parent</artifactId>
+        <version>4.0.0</version>
+        <relativePath/>
+    </parent>
+
+    <groupId>org.learningfromexperience</groupId>
+    <artifactId>agentic-debugging-java-claude-intellij-demos</artifactId>
+    <version>1.0.0-SNAPSHOT</version>
+    <packaging>pom</packaging>
+
+    <name>ShopFlow and Debugging Lab</name>
+    <description>ShopFlow, a small online shop (Spring Boot), and Debugging Lab, plain Java batch programs.</description>
+
+    <licenses>
+        <license>
+            <name>Apache License, Version 2.0</name>
+            <url>https://www.apache.org/licenses/LICENSE-2.0</url>
+        </license>
+    </licenses>
+
+    <modules>
+        <module>shopflow</module>
+        <module>debugging-lab</module>
+    </modules>
+
+    <properties>
+        <java.version>21</java.version>
+        <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
+        <!-- Tests tagged "flaky" are not part of the normal build. -->
+        <test.excludedGroups>flaky</test.excludedGroups>
+    </properties>
+
+    <build>
+        <pluginManagement>
+            <plugins>
+                <plugin>
+                    <groupId>org.apache.maven.plugins</groupId>
+                    <artifactId>maven-surefire-plugin</artifactId>
+                    <configuration>
+                        <excludedGroups>${test.excludedGroups}</excludedGroups>
+                    </configuration>
+                </plugin>
+            </plugins>
+        </pluginManagement>
+    </build>
+
+    <profiles>
+        <!-- Optional browser tests (they download a browser or browser driver on first use). -->
+        <profile>
+            <id>e2e-playwright</id>
+            <modules>
+                <module>e2e-playwright</module>
+            </modules>
+        </profile>
+        <profile>
+            <id>e2e-selenium</id>
+            <modules>
+                <module>e2e-selenium</module>
+            </modules>
+        </profile>
+    </profiles>
+</project>
