@@ -12,12 +12,17 @@
 
     <artifactId>debugging-lab</artifactId>
     <name>Debugging Lab</name>
-    <description>Plain Java programs (no server): a discount batch and a transaction import.</description>
+    <description>Plain Java programs (no server): batches, an import, a flash sale and promotion pricing.</description>
 
     <dependencies>
         <dependency>
             <groupId>org.junit.jupiter</groupId>
             <artifactId>junit-jupiter</artifactId>
+            <scope>test</scope>
+        </dependency>
+        <dependency>
+            <groupId>org.junit.platform</groupId>
+            <artifactId>junit-platform-testkit</artifactId>
             <scope>test</scope>
         </dependency>
     </dependencies>

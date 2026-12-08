@@ -5,10 +5,10 @@ Two Java applications:
 | Folder | What it is |
 |---|---|
 | `shopflow/` | **ShopFlow**, a small online shop built with Spring Boot: catalog with regional prices, cart checkout, Buy now, orders, invoices, loyalty points and email notifications |
-| `debugging-lab/` | **Debugging Lab**, plain Java programs without a server: a discount batch over 1,000 customers and a bank transaction import |
+| `debugging-lab/` | **Debugging Lab**, plain Java programs without a server: a discount batch over 1,000 customers, a bank transaction import, a loyalty points batch, a flash sale, a handling fee batch, and promotion pricing with its tests |
 | `e2e-playwright/` | Optional browser tests for ShopFlow with **Playwright for Java** (JUnit 5) |
 | `e2e-selenium/` | Optional browser tests for ShopFlow with **Selenium WebDriver** (JUnit 5, Chrome) |
-| `.run/` | Shared IntelliJ IDEA run configurations: **ShopFlow**, **All ShopFlow tests**, **Discount batch** and **Transaction import** |
+| `.run/` | Shared IntelliJ IDEA run configurations: **ShopFlow**, **All ShopFlow tests**, **All Debugging Lab tests**, **Discount batch**, **Transaction import**, **Loyalty points batch**, **Flash sale** and **Handling fee batch** |
 
 ## Requirements
 
@@ -32,11 +32,14 @@ into the same starting state. After a start, `GET /api/demo/ready` returns
 
 ## Run the Debugging Lab programs
 
-Use the **Discount batch** and **Transaction import** run configurations, or from a terminal:
+Use the run configurations of the same name, or from a terminal:
 
 ```
 mvnw.cmd -q -pl debugging-lab exec:java -Dexec.mainClass=org.learningfromexperience.debugginglab.discountbatch.DiscountBatchApplication
 mvnw.cmd -q -pl debugging-lab exec:java -Dexec.mainClass=org.learningfromexperience.debugginglab.transactionimport.TransactionImportApplication
+mvnw.cmd -q -pl debugging-lab exec:java -Dexec.mainClass=org.learningfromexperience.debugginglab.loyaltypoints.PointsBatchApplication
+mvnw.cmd -q -pl debugging-lab exec:java -Dexec.mainClass=org.learningfromexperience.debugginglab.flashsale.FlashSaleApplication
+mvnw.cmd -q -pl debugging-lab exec:java -Dexec.mainClass=org.learningfromexperience.debugginglab.feebatch.HandlingFeeBatchApplication
 ```
 
 ## Build
@@ -46,7 +49,7 @@ mvnw.cmd clean package
 ```
 
 Tests tagged `flaky` are not part of the Maven build; run them from IntelliJ IDEA (**All ShopFlow tests** runs
-every ShopFlow test).
+every ShopFlow test, **All Debugging Lab tests** every Debugging Lab test).
 
 ## Browser tests (optional)
 
