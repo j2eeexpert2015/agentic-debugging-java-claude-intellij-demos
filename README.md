@@ -50,9 +50,20 @@ every ShopFlow test).
 
 ## Browser tests (optional)
 
-`e2e-playwright` and `e2e-selenium` contain the same JUnit 5 browser tests, one module per tool. They are
-optional: they are only part of the build when you switch on their Maven profile, so the normal build never
-downloads a browser. Each test starts ShopFlow itself on a random port, so you don't need to start it first.
+`e2e-playwright` and `e2e-selenium` contain JUnit 5 browser tests, one module per tool. They are optional: they
+are only part of the build when you switch on their Maven profile, so the normal build never downloads a browser.
+
+### How a browser test runs
+
+- **It starts ShopFlow itself.** You don't need to start ShopFlow first, and a ShopFlow you already have running
+  on port 8081 doesn't get in the way.
+- **It is this repository's ShopFlow.** The browser modules use the `shopflow` module next to them, built from your
+  local code. A change you make in `shopflow/` is in the next test run.
+- **Test and shop run in one Java process.** ShopFlow starts on a free random port inside the test's JVM, with
+  freshly reset demo data, and each test opens a new browser. So when you **debug** a browser test in IntelliJ
+  IDEA, a breakpoint in ShopFlow's code pauses while the browser is waiting: one debug session covers both.
+- **Keep pauses short.** The browser waits a limited time for the page; a long pause at a breakpoint can make the
+  test fail on a timeout instead of on what it checks.
 
 - **Playwright** downloads its own Chromium the first time it runs.
 - **Selenium** uses your installed Google Chrome; Selenium Manager sets up the matching driver.
