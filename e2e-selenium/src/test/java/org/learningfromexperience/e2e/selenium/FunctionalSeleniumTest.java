@@ -34,6 +34,18 @@ class FunctionalSeleniumTest extends ShopFlowSeleniumTest {
     }
 
     @Test
+    @Tag("pricing")
+    @DisplayName("West shows West prices after East was viewed")
+    void westShowsWestPricesAfterEast() {
+        openShop();
+        selectRegion("EAST");
+        expectText("headphones price in East", priceOf("P-HEADPHONES"), "₹2,999.00");
+
+        selectRegion("WEST");
+        expectText("headphones price in West", priceOf("P-HEADPHONES"), "₹3,149.00");
+    }
+
+    @Test
     @Tag("cart")
     @DisplayName("Cart adds quantities and totals them")
     void cartAddsQuantitiesAndTotals() {
