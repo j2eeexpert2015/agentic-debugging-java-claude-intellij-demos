@@ -22,6 +22,9 @@ bin/
 # Debugging reports written by the course tools
 debug-reports/
 
+# Reports the agent writes with the course's investigation-report skill
+agent-reports/
+
 # OS files
 .DS_Store
 Thumbs.db
