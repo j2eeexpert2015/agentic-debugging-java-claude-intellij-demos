@@ -1,0 +1,3 @@
+productCode=SKU-310
+available=85
+updatedAt=2026-12-07T04:10:00Z

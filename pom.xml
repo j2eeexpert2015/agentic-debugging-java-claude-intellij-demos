@@ -16,8 +16,8 @@
     <version>1.0.0-SNAPSHOT</version>
     <packaging>pom</packaging>
 
-    <name>ShopFlow and Debugging Lab</name>
-    <description>ShopFlow, a small online shop (Spring Boot), and Debugging Lab, plain Java batch programs.</description>
+    <name>ShopFlow, Back Office and Debugging Lab</name>
+    <description>ShopFlow, a small online shop, and its Back Office (Spring Boot), and Debugging Lab, plain Java programs.</description>
 
     <licenses>
         <license>
@@ -29,6 +29,7 @@
     <modules>
         <module>shopflow</module>
         <module>debugging-lab</module>
+        <module>backoffice</module>
     </modules>
 
     <properties>

@@ -1,14 +1,15 @@
 # ShopFlow and Debugging Lab
 
-Two Java applications:
+Java applications for debugging practice:
 
 | Folder | What it is |
 |---|---|
 | `shopflow/` | **ShopFlow**, a small online shop built with Spring Boot: catalog with regional prices, cart checkout, Buy now, orders, invoices, loyalty points and email notifications |
 | `debugging-lab/` | **Debugging Lab**, plain Java programs without a server: a discount batch over 1,000 customers, a bank transaction import, a loyalty points batch, a flash sale, a handling fee batch, and promotion pricing with its tests |
+| `backoffice/` | **ShopFlow Back Office**, a second Spring Boot application (port 8082) for the shop's staff: customer prices, supplier and warehouse stock, coupons, shipping quotes, pick requests, membership tiers and order administration |
 | `e2e-playwright/` | Optional browser tests for ShopFlow with **Playwright for Java** (JUnit 5) |
 | `e2e-selenium/` | Optional browser tests for ShopFlow with **Selenium WebDriver** (JUnit 5, Chrome) |
-| `.run/` | Shared IntelliJ IDEA run configurations: **ShopFlow**, **All ShopFlow tests**, **All Debugging Lab tests**, **Discount batch**, **Transaction import**, **Loyalty points batch**, **Flash sale** and **Handling fee batch** |
+| `.run/` | Shared IntelliJ IDEA run configurations: **ShopFlow**, **All ShopFlow tests**, **All Debugging Lab tests**, **Discount batch**, **Transaction import**, **Loyalty points batch**, **Flash sale**, **Handling fee batch** and **Back Office** |
 
 ## Requirements
 
@@ -29,6 +30,14 @@ Two Java applications:
 ShopFlow uses an in-memory database. Every start, and the **Reset demo data** button, put the shop back
 into the same starting state. After a start, `GET /api/demo/ready` returns
 `200` as soon as the demo data is there.
+
+## Run the Back Office
+
+- In IntelliJ IDEA: run the **Back Office** configuration, then open http://localhost:8082
+- From a terminal: `mvnw.cmd -pl backoffice spring-boot:run`
+
+The Back Office uses its own in-memory database. Every start, and its **Reset demo data** button, put it back into
+the same starting state. ShopFlow and the Back Office can run at the same time.
 
 ## Run the Debugging Lab programs
 

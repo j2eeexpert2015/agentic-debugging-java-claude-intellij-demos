@@ -1,0 +1,121 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width">
+<title>ShopFlow Back Office</title>
+<style>
+body{font:15px system-ui,sans-serif;background:#f3f5f8;color:#1f2937;margin:0}
+header{background:#1e3a5f;color:#fff;padding:14px 24px;display:flex;justify-content:space-between;align-items:center}
+header h1{font-size:20px;margin:0}
+main{display:grid;grid-template-columns:repeat(auto-fill,minmax(330px,1fr));gap:16px;padding:20px}
+section{background:#fff;border:1px solid #d9dee6;border-radius:10px;padding:14px}
+h2{font-size:16px;margin:0 0 4px}
+p.rule{color:#6b7280;font-size:13px;margin:0 0 10px}
+label{display:block;font-size:13px;margin:6px 0 2px}
+input{width:100%;box-sizing:border-box;padding:6px;border:1px solid #c5ccd6;border-radius:6px}
+button{margin-top:10px;margin-right:6px;padding:7px 12px;border:0;border-radius:6px;background:#2563eb;color:#fff;cursor:pointer}
+button.light{background:#e5e7eb;color:#111827}
+pre{background:#f8fafc;border:1px solid #e5e7eb;border-radius:6px;padding:8px;white-space:pre-wrap;font-size:12px;min-height:36px}
+</style>
+</head>
+<body>
+<header><h1>ShopFlow Back Office</h1><button class="light" onclick="call('reset','POST','/api/demo/reset')">Reset demo data</button></header>
+<pre id="reset" style="margin:10px 20px 0"></pre>
+<main>
+<section>
+<h2>Customer price</h2>
+<p class="rule">ShopFlow Plus members pay 10% less than the list price.</p>
+<label>Product</label><input id="mp-product" value="P-HEADPHONES">
+<label>Customer (C-1001 Asha, member; C-1002 Ravi)</label><input id="mp-customer" value="C-1001">
+<button onclick="call('mp','GET','/api/prices/'+v('mp-product')+'?customer='+v('mp-customer'))">Show price</button>
+<pre id="mp"></pre>
+</section>
+<section>
+<h2>Supplier stock</h2>
+<p class="rule">Before a purchase order: can the supplier deliver this quantity?</p>
+<label>Product</label><input id="ss-product" value="P-WATCH">
+<label>Quantity</label><input id="ss-qty" value="5">
+<button onclick="call('ss','GET','/api/supplier-stock/'+v('ss-product')+'?quantity='+v('ss-qty'))">Check supplier</button>
+<pre id="ss"></pre>
+</section>
+<section>
+<h2>Coupon</h2>
+<p class="rule">WELCOME100: 100 rupees off orders of 500 rupees or more.</p>
+<label>Coupon</label><input id="cp-code" value="WELCOME100">
+<label>Cart total</label><input id="cp-total" value="500.00">
+<button onclick="call('cp','GET','/api/coupons/'+v('cp-code')+'/check?cartTotal='+v('cp-total'))">Check coupon</button>
+<pre id="cp"></pre>
+</section>
+<section>
+<h2>Shipping quote</h2>
+<p class="rule">Free delivery when the goods are worth 500 rupees or more (list price, before discounts); otherwise 50 rupees.</p>
+<label>Unit price</label><input id="q-price" value="300.00">
+<label>Quantity</label><input id="q-qty" value="2">
+<label>Discount %</label><input id="q-disc" value="20">
+<button onclick="call('q','POST','/api/quotes',{unitPrice:v('q-price'),quantity:+v('q-qty'),discountPercent:+v('q-disc')})">Get quote</button>
+<pre id="q"></pre>
+</section>
+<section>
+<h2>Pick request</h2>
+<p class="rule">Send a product to the warehouse pickers. Codes look like SKU-208.</p>
+<label>Product code</label><input id="pk-code" value="SKU-208">
+<label>Quantity</label><input id="pk-qty" value="1">
+<button onclick="call('pk','POST','/api/pick-requests',{productCode:v('pk-code'),quantity:+v('pk-qty')})">Send to warehouse</button>
+<pre id="pk"></pre>
+</section>
+<section>
+<h2>Warehouse stock order</h2>
+<p class="rule">Reserve warehouse stock for a business customer.</p>
+<label>Product code (SKU-310, SKU-311)</label><input id="so-code" value="SKU-311">
+<label>Quantity</label><input id="so-qty" value="5">
+<button onclick="call('so','POST','/api/stock-orders',{productCode:v('so-code'),quantity:+v('so-qty')})">Reserve stock</button>
+<pre id="so"></pre>
+</section>
+<section>
+<h2>Membership tier</h2>
+<p class="rule">Bronze from 0 points, Silver from 500, Gold from 1,000.</p>
+<label>Member (M-1001, M-1002, M-1003)</label><input id="mt-id" value="M-1001">
+<button onclick="call('mt','GET','/api/members/'+v('mt-id')+'/tier')">Show tier</button>
+<pre id="mt"></pre>
+</section>
+<section>
+<h2>Order: delivery note</h2>
+<label>Order</label><input id="dn-id" value="ORD-1001">
+<label>New delivery note</label><input id="dn-note" value="Ring the bell on arrival">
+<button onclick="call('dn','PUT','/api/orders/'+v('dn-id')+'/delivery-note',{deliveryNote:v('dn-note')})">Save note</button>
+<button class="light" onclick="call('dn','GET','/api/orders/'+v('dn-id'))">Show order</button>
+<pre id="dn"></pre>
+</section>
+<section>
+<h2>Order: quantity</h2>
+<label>Order</label><input id="oq-id" value="ORD-1002">
+<label>New quantity</label><input id="oq-qty" value="3">
+<button onclick="call('oq','PUT','/api/orders/'+v('oq-id')+'/quantity',{quantity:+v('oq-qty')})">Change quantity</button>
+<button class="light" onclick="call('oq','GET','/api/stock/SKU-208')">Show stock of SKU-208</button>
+<pre id="oq"></pre>
+</section>
+<section>
+<h2>Order: confirm</h2>
+<label>Order</label><input id="oc-id" value="ORD-1003">
+<button onclick="call('oc','POST','/api/orders/'+v('oc-id')+'/confirm')">Confirm order</button>
+<button class="light" onclick="call('oc','GET','/api/orders/'+v('oc-id'))">Show order</button>
+<pre id="oc"></pre>
+</section>
+</main>
+<script>
+function v(id){return document.getElementById(id).value.trim();}
+async function call(out,method,url,body){
+  const el=document.getElementById(out);
+  el.textContent='...';
+  try{
+    const r=await fetch(url,{method,headers:body?{'Content-Type':'application/json'}:{},body:body?JSON.stringify(body):undefined});
+    const t=await r.text();
+    let shown=t;
+    try{shown=JSON.stringify(JSON.parse(t),null,2);}catch(e){}
+    el.textContent='HTTP '+r.status+(shown?'\n'+shown:'');
+  }catch(e){el.textContent='Request failed: '+e;}
+}
+</script>
+</body>
+</html>
