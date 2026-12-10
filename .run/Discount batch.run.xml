@@ -1,9 +1,0 @@
-<component name="ProjectRunConfigurationManager">
-  <configuration default="false" name="Discount batch" type="Application" factoryName="Application">
-    <option name="MAIN_CLASS_NAME" value="org.learningfromexperience.debugginglab.discountbatch.DiscountBatchApplication" />
-    <module name="debugging-lab" />
-    <method v="2">
-      <option name="Make" enabled="true" />
-    </method>
-  </configuration>
-</component>
