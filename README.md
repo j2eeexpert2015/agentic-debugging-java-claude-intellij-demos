@@ -1,5 +1,12 @@
 # ShopFlow and Debugging Lab
 
+> [!IMPORTANT]
+> **Taking the course? The lessons, the prompts for Claude Code and the solutions are in the course repository:**
+> **[agentic-debugging-java-claude-intellij-course](https://github.com/j2eeexpert2015/agentic-debugging-java-claude-intellij-course)**
+>
+> Clone it into a separate folder next to this one, not inside it. Claude Code works in this folder, and it must not
+> find the prompts or the answers here.
+
 Java applications for debugging practice:
 
 | Folder | What it is |
@@ -9,7 +16,6 @@ Java applications for debugging practice:
 | `backoffice/` | **ShopFlow Back Office**, a second Spring Boot application (port 8082) for the shop's staff: customer prices, supplier and warehouse stock, coupons, shipping quotes, pick requests, membership tiers and order administration |
 | `e2e-playwright/` | Optional browser tests for ShopFlow with **Playwright for Java** (JUnit 5) |
 | `e2e-selenium/` | Optional browser tests for ShopFlow with **Selenium WebDriver** (JUnit 5, Chrome) |
-| `.run/` | Shared IntelliJ IDEA run configurations for the tests: **All ShopFlow tests** and **All Debugging Lab tests** |
 
 ## Requirements
 
@@ -60,8 +66,9 @@ mvnw.cmd -q -pl debugging-lab exec:java -Dexec.mainClass=org.learningfromexperie
 mvnw.cmd clean package
 ```
 
-Tests tagged `flaky` are not part of the Maven build; run them from IntelliJ IDEA (**All ShopFlow tests** runs
-every ShopFlow test, **All Debugging Lab tests** every Debugging Lab test).
+Tests tagged `flaky` are not part of the Maven build; run them from IntelliJ IDEA. To run every test of a module, select
+its `src/test/java` folder in the Project tool window (for example `shopflow/src/test/java`) and press **Ctrl+Shift+F10**
+(or right-click it and choose Run).
 
 ## Browser tests (optional)
 

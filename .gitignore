@@ -1,7 +1,7 @@
 # Build output
 target/
 
-# IntelliJ IDEA (shared run configurations in .run/ are kept)
+# IntelliJ IDEA
 .idea/
 *.iml
 out/
@@ -16,7 +16,7 @@ bin/
 .vscode/
 
 # Claude Code: personal settings (with the recorder's private token) and the skill Set Up writes.
-# Students start without them: lessons 1-2 run without the recorder, later lessons install it themselves.
+# Students start without them: the first lessons run without the recorder, later lessons install it themselves.
 .claude/
 
 # Debugging reports written by the course tools
