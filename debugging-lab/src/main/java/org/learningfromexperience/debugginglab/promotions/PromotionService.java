@@ -3,7 +3,7 @@ package org.learningfromexperience.debugginglab.promotions;
 import java.math.BigDecimal;
 
 /**
- * Starts and ends promotions, for example a festive sale.
+ * Starts and ends promotions, for example a New Year sale.
  */
 public class PromotionService {
 
