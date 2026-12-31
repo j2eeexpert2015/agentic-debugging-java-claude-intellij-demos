@@ -12,13 +12,15 @@
 
     <artifactId>e2e-selenium</artifactId>
     <name>ShopFlow browser tests (Selenium)</name>
-    <description>JUnit 5 browser tests for ShopFlow with Selenium WebDriver (Chrome). Optional: built only with -Pe2e-selenium.</description>
+    <description>JUnit 5 browser tests for ShopFlow with Selenium WebDriver (installed Chrome or Edge). Optional: built only with -Pe2e-selenium.</description>
 
     <properties>
         <!-- Which areas to run (JUnit tags, comma-separated). "e2e" = all. Example: -De2e.areas=checkout,pricing -->
         <e2e.areas>e2e</e2e.areas>
-        <!-- -De2e.headed=true shows the browser and slows each step down, for watching or recording. -->
-        <e2e.headed>false</e2e.headed>
+        <!-- Which browser: auto (installed Chrome, else installed Edge, else a downloaded one), chrome, msedge or chromium. -->
+        <e2e.browser>auto</e2e.browser>
+        <!-- Show the browser: auto (visible when the computer has a screen, hidden in CI), true or false. -->
+        <e2e.headed>auto</e2e.headed>
     </properties>
 
     <dependencies>
@@ -48,6 +50,7 @@
                 <configuration>
                     <groups>${e2e.areas}</groups>
                     <systemPropertyVariables>
+                        <e2e.browser>${e2e.browser}</e2e.browser>
                         <e2e.headed>${e2e.headed}</e2e.headed>
                     </systemPropertyVariables>
                 </configuration>

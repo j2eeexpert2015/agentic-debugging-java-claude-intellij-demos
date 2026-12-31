@@ -20,19 +20,22 @@ import java.net.URI;
 import java.net.http.HttpClient;
 import java.net.http.HttpRequest;
 import java.net.http.HttpResponse;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 
 /**
- * Starts ShopFlow on a random port in the same JVM and drives it with Playwright (Chromium).
+ * Starts ShopFlow on a random port in the same JVM and drives it with Playwright.
  * Every test starts from freshly reset demo data in a new browser context.
- * Run with -De2e.headed=true to watch the browser.
+ * Playwright uses the Google Chrome or Microsoft Edge installed on the computer, so nothing has to be downloaded; only
+ * if neither is there does it download its own Chromium. The browser is visible when the computer has a screen.
+ * See {@link BrowserSettings} for the settings (-De2e.browser, -De2e.headed, -De2e.slowmo).
  */
 @SpringBootTest(classes = ShopFlowApplication.class, webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT)
 @Tag("e2e")
 abstract class ShopFlowPlaywrightTest {
 
-    static final boolean HEADED = Boolean.getBoolean("e2e.headed");
-    static final double ACTION_TIMEOUT_MILLIS = 20_000;
+    static final double ACTION_TIMEOUT_MILLIS = BrowserSettings.ACTION_TIMEOUT.toMillis();
 
     private static Playwright playwright;
     private static Browser browser;
@@ -45,19 +48,56 @@ abstract class ShopFlowPlaywrightTest {
 
     @BeforeAll
     static void launchBrowser() {
-        playwright = Playwright.create();
-        browser = playwright.chromium().launch(new BrowserType.LaunchOptions()
-                .setHeadless(!HEADED)
-                .setSlowMo(HEADED ? 300 : 0));
+        RuntimeException lastFailure = null;
+        for (BrowserSettings.Browser candidate : BrowserSettings.browsersToTry()) {
+            try {
+                BrowserType.LaunchOptions options = new BrowserType.LaunchOptions()
+                        .setHeadless(!BrowserSettings.HEADED)
+                        .setSlowMo(BrowserSettings.SLOW_MO_MILLIS);
+                if (candidate == BrowserSettings.Browser.CHROMIUM) {
+                    // Last resort: Playwright downloads its own Chromium the first time (a large download).
+                    playwright = Playwright.create();
+                    browser = playwright.chromium().launch(options);
+                    BrowserSettings.report(candidate, "Playwright's own, downloaded the first time");
+                } else {
+                    // An installed browser: tell Playwright not to download any browser of its own.
+                    playwright = Playwright.create(new Playwright.CreateOptions().setEnv(withoutBrowserDownload()));
+                    browser = playwright.chromium().launch(options.setChannel(
+                            candidate == BrowserSettings.Browser.CHROME ? "chrome" : "msedge"));
+                    BrowserSettings.report(candidate, "installed");
+                }
+                return;
+            } catch (RuntimeException e) {
+                lastFailure = e;
+                System.out.println("[e2e] " + candidate.label + " could not start: " + firstLine(e));
+                closeBrowser();
+            }
+        }
+        throw new IllegalStateException("No browser could start. Install Google Chrome or Microsoft Edge, or see the "
+                + "Troubleshooting section of the README.", lastFailure);
+    }
+
+    private static Map<String, String> withoutBrowserDownload() {
+        Map<String, String> env = new HashMap<>(System.getenv());
+        env.put("PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD", "1");
+        return env;
+    }
+
+    private static String firstLine(Exception e) {
+        String message = String.valueOf(e.getMessage()).strip();
+        int newline = message.indexOf('\n');
+        return newline < 0 ? message : message.substring(0, newline);
     }
 
     @AfterAll
     static void closeBrowser() {
         if (browser != null) {
             browser.close();
+            browser = null;
         }
         if (playwright != null) {
             playwright.close();
+            playwright = null;
         }
     }
 
@@ -65,6 +105,11 @@ abstract class ShopFlowPlaywrightTest {
     void freshShopAndBrowser() throws Exception {
         resetDemoData();
         context = browser.newContext(new Browser.NewContextOptions().setViewportSize(1360, 900));
+        if (BrowserSettings.DEBUGGING) {
+            // A pause at a breakpoint in ShopFlow must not end the test on a timeout.
+            context.setDefaultTimeout(ACTION_TIMEOUT_MILLIS);
+            context.setDefaultNavigationTimeout(ACTION_TIMEOUT_MILLIS);
+        }
         page = context.newPage();
     }
 

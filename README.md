@@ -84,11 +84,14 @@ are only part of the build when you switch on their Maven profile, so the normal
 - **Test and shop run in one Java process.** ShopFlow starts on a free random port inside the test's JVM, with
   freshly reset demo data, and each test opens a new browser. So when you **debug** a browser test in IntelliJ
   IDEA, a breakpoint in ShopFlow's code pauses while the browser is waiting: one debug session covers both.
-- **Keep pauses short.** The browser waits a limited time for the page; a long pause at a breakpoint can make the
-  test fail on a timeout instead of on what it checks.
-
-- **Playwright** downloads its own Chromium the first time it runs.
-- **Selenium** uses your installed Google Chrome; Selenium Manager sets up the matching driver.
+- **Pauses don't end the test.** When a browser test runs under the debugger, it waits up to 10 minutes for the
+  shop to answer, so a pause at a breakpoint doesn't make it fail on a timeout. In a normal run it waits 20 seconds.
+- **It uses the browser you already have.** Both modules use the Google Chrome installed on your computer, or else
+  the installed Microsoft Edge, so nothing has to be downloaded. Only if neither is there does Playwright download
+  its own Chromium (a large download), and Selenium Manager Chrome for Testing.
+- **You see the browser.** On a computer with a screen the browser opens visibly; in CI or on a server without a
+  screen it runs hidden. The first line of the test output says what was chosen, for example
+  `[e2e] Browser: Microsoft Edge (installed), visible`.
 
 Run all browser tests:
 
@@ -97,11 +100,19 @@ mvnw.cmd -pl e2e-playwright -am verify -Pe2e-playwright
 mvnw.cmd -pl e2e-selenium -am verify -Pe2e-selenium
 ```
 
-Run only some areas with `-De2e.areas=` (comma-separated JUnit tags), and watch the browser with `-De2e.headed=true`:
+Run only some areas with `-De2e.areas=` (comma-separated JUnit tags):
 
 ```
-mvnw.cmd -pl e2e-playwright -am verify -Pe2e-playwright -De2e.areas=checkout,pricing -De2e.headed=true
+mvnw.cmd -pl e2e-playwright -am verify -Pe2e-playwright -De2e.areas=checkout,pricing
 ```
+
+Settings, all optional (with Maven as `-D...`; in IntelliJ IDEA in the test's run configuration under **VM options**):
+
+| Setting | Default | What it does |
+|---|---|---|
+| `e2e.browser` | `auto` | `auto`: installed Chrome, else installed Edge, else a downloaded browser. Or `chrome`, `msedge`, `chromium` |
+| `e2e.headed` | `auto` | `auto`: visible when the computer has a screen, hidden in CI. Or `true`, `false` |
+| `e2e.slowmo` | `0` | Playwright only: milliseconds to wait after each browser step, for watching or recording (for example `300`) |
 
 | Area tag | What it covers |
 |---|---|
@@ -120,6 +131,15 @@ mvnw.cmd -pl e2e-playwright -am verify -Pe2e-playwright -De2e.areas=checkout,pri
 **In IntelliJ IDEA:** open the **Maven** tool window, tick the `e2e-playwright` and/or `e2e-selenium` profile
 under **Profiles**, and reload the project. The modules then appear and you can run or debug any test from the
 editor.
+
+### Troubleshooting the browser tests
+
+| What you see | What to do |
+|---|---|
+| `Google Chrome could not start` and `Microsoft Edge could not start`, then a long download | Neither browser is installed (or both are blocked). Install Chrome or Edge, or let the download finish once |
+| Chrome or Edge opens and closes at once, or a message about browser policy | Your organization's browser policy may block automated control. Run with `-De2e.browser=chromium` to use a browser of the test tools' own |
+| The download of Playwright's Chromium fails behind a company proxy | Install Chrome or Edge instead (the default then needs no download), or set `HTTPS_PROXY` before running |
+| Windows: Playwright's Chromium fails with a missing `msvcp140_1.dll` | Only Playwright's own Chromium needs the Microsoft Visual C++ Redistributable: `winget install --id Microsoft.VCRedist.2015+.x64 -e`, or use the installed Chrome or Edge |
 
 ## Licence
 

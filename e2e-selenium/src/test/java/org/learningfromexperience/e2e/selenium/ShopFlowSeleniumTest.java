@@ -11,6 +11,9 @@ import org.openqa.selenium.WebDriver;
 import org.openqa.selenium.WebElement;
 import org.openqa.selenium.chrome.ChromeDriver;
 import org.openqa.selenium.chrome.ChromeOptions;
+import org.openqa.selenium.chromium.ChromiumOptions;
+import org.openqa.selenium.edge.EdgeDriver;
+import org.openqa.selenium.edge.EdgeOptions;
 import org.openqa.selenium.support.ui.Select;
 import org.openqa.selenium.support.ui.WebDriverWait;
 import org.springframework.beans.factory.annotation.Value;
@@ -25,17 +28,20 @@ import java.util.List;
 import java.util.function.Supplier;
 
 /**
- * Starts ShopFlow on a random port in the same JVM and drives it with Selenium WebDriver (Chrome; the driver is
- * set up by Selenium Manager). Every test starts from freshly reset demo data in a new browser.
- * Run with -De2e.headed=true to watch the browser.
+ * Starts ShopFlow on a random port in the same JVM and drives it with Selenium WebDriver. Every test starts from
+ * freshly reset demo data in a new browser. Selenium uses the Google Chrome installed on the computer, else the
+ * installed Microsoft Edge (Selenium Manager sets up the matching driver); the browser is visible when the computer
+ * has a screen. See {@link BrowserSettings} for the settings (-De2e.browser, -De2e.headed).
  */
 @SpringBootTest(classes = ShopFlowApplication.class, webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT)
 @Tag("e2e")
 abstract class ShopFlowSeleniumTest {
 
-    static final boolean HEADED = Boolean.getBoolean("e2e.headed");
-    static final Duration EXPECTATION_TIMEOUT = Duration.ofSeconds(5);
-    static final Duration ACTION_TIMEOUT = Duration.ofSeconds(20);
+    static final Duration EXPECTATION_TIMEOUT = BrowserSettings.EXPECTATION_TIMEOUT;
+    static final Duration ACTION_TIMEOUT = BrowserSettings.ACTION_TIMEOUT;
+
+    /** The browser that started first, kept for the rest of the run. */
+    private static BrowserSettings.Browser chosen;
 
     @Value("${local.server.port}")
     private int port;
@@ -45,12 +51,51 @@ abstract class ShopFlowSeleniumTest {
     @BeforeEach
     void freshShopAndBrowser() throws Exception {
         resetDemoData();
-        ChromeOptions options = new ChromeOptions();
+        driver = newDriver();
+        if (BrowserSettings.DEBUGGING) {
+            // A pause at a breakpoint in ShopFlow must not end the test on a timeout.
+            driver.manage().timeouts().pageLoadTimeout(ACTION_TIMEOUT);
+        }
+    }
+
+    private static WebDriver newDriver() {
+        if (chosen != null) {
+            return start(chosen);
+        }
+        RuntimeException lastFailure = null;
+        for (BrowserSettings.Browser candidate : BrowserSettings.browsersToTry()) {
+            try {
+                WebDriver started = start(candidate);
+                chosen = candidate;
+                BrowserSettings.report(candidate, candidate == BrowserSettings.Browser.CHROMIUM
+                        ? "Chrome for Testing, downloaded by Selenium Manager the first time" : "installed");
+                return started;
+            } catch (RuntimeException e) {
+                lastFailure = e;
+                String message = String.valueOf(e.getMessage()).strip();
+                int newline = message.indexOf('\n');
+                System.out.println("[e2e] " + candidate.label + " could not start: "
+                        + (newline < 0 ? message : message.substring(0, newline)));
+            }
+        }
+        throw new IllegalStateException("No browser could start. Install Google Chrome or Microsoft Edge, or see the "
+                + "Troubleshooting section of the README.", lastFailure);
+    }
+
+    private static WebDriver start(BrowserSettings.Browser browser) {
+        if (browser == BrowserSettings.Browser.MSEDGE) {
+            return new EdgeDriver(withCommonArguments(new EdgeOptions()));
+        }
+        // CHROME uses the installed Chrome; CHROMIUM lets Selenium Manager download Chrome for Testing if needed.
+        return new ChromeDriver(withCommonArguments(new ChromeOptions()));
+    }
+
+    private static <T extends ChromiumOptions<?>> T withCommonArguments(T options) {
         options.addArguments("--window-size=1360,900");
-        if (!HEADED) {
+        if (!BrowserSettings.HEADED) {
             options.addArguments("--headless=new");
         }
-        driver = new ChromeDriver(options);
+        return options;
     }
 
     @AfterEach
